@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouaké Services - Trouvez un artisan</title>
+    <style>
+        /* --- DESIGN (CSS) --- */
+        :root {
+            --primary: #FF7900; /* Orange CI */
+            --secondary: #009900; /* Vert CI */
+            --dark: #333;
+            --light: #f4f4f4;
+        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: var(--light); color: var(--dark); }
+        
+        /* En-tête */
+        header { background-color: var(--secondary); color: white; padding: 20px; text-align: center; }
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header p { margin: 5px 0 0; opacity: 0.9; }
+
+        /* Filtres */
+        .filters { padding: 15px; text-align: center; overflow-x: auto; white-space: nowrap; }
+        .btn-filter {
+            background: white; border: 1px solid #ddd; padding: 8px 15px; 
+            border-radius: 20px; cursor: pointer; margin: 0 5px; font-weight: bold;
+        }
+        .btn-filter.active { background-color: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Liste des artisans */
+        .container { max-width: 800px; margin: 0 auto; padding: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        
+        /* Carte Artisan */
+        .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .card-header { display: flex; align-items: center; margin-bottom: 10px; }
+        .avatar { width: 50px; height: 50px; background-color: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 15px; }
+        .info h3 { margin: 0; font-size: 1.1rem; }
+        .job { color: var(--primary); font-weight: bold; font-size: 0.9rem; }
+        .quartier { font-size: 0.85rem; color: #666; margin-top: 5px; display: block;}
+        
+        /* Boutons d'action */
+        .actions { margin-top: auto; display: flex; gap: 10px; margin-top: 15px; }
+        .btn { flex: 1; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-align: center; text-decoration: none; }
+        .btn-call { background-color: #eee; color: var(--dark); }
+        .btn-wa { background-color: #25D366; color: white; }
+
+        /* Pied de page */
+        footer { text-align: center; padding: 20px; font-size: 0.8rem; color: #777; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Bouaké Services 🇨🇮</h1>
+    <p>Les meilleurs artisans de la ville</p>
+</header>
+
+<div class="filters" id="filterContainer">
+    <button class="btn-filter active" onclick="filterData('Tous')">Tous</button>
+    <button class="btn-filter" onclick="filterData('Plombier')">Plombier</button>
+    <button class="btn-filter" onclick="filterData('Electricien')">Electricien</button>
+    <button class="btn-filter" onclick="filterData('Maçon')">Maçon</button>
+    <button class="btn-filter" onclick="filterData('Menuisier')">Menuisier</button>
+</div>
+
+<div class="container">
+    <div class="grid" id="artisanGrid">
+        </div>
+</div>
+
+<footer>
+    <p>© 2024 Bouaké Services - Projet Beta</p>
+    <p>Pour s'inscrire, contactez l'administrateur.</p>
+</footer>
+
+<script>
+    /* --- DONNÉES (C'est ici que tu ajoutes tes artisans) --- */
+    const artisans = [
+        {
+            nom: "Moussa Koné",
+            metier: "Plombier",
+            quartier: "Air France 1",
+            tel: "0707000000",
+            initiale: "M"
+        },
+        {
+            nom: "Jean Kouassi",
+            metier: "Electricien",
+            quartier: "Commerce",
+            tel: "0505000000",
+            initiale: "J"
+        },
+        {
+            nom: "Awa Traoré",
+            metier: "Menuisier",
+            quartier: "Broukro",
+            tel: "0101000000",
+            initiale: "A"
+        },
+        {
+            nom: "Ibrahim Diop",
+            metier: "Maçon",
+            quartier: "Zone",
+            tel: "0708000000",
+            initiale: "I"
+        },
+        {
+            nom: "Serge Yapo",
+            metier: "Plombier",
+            quartier: "Dar-es-Salam",
+            tel: "0102000000",
+            initiale: "S"
+        }
+    ];
+
+    /* --- LOGIQUE DU SITE --- */
+    const grid = document.getElementById('artisanGrid');
+
+    function displayArtisans(data) {
+        grid.innerHTML = ''; // Vider la liste
+        data.forEach(personne => {
+            const card = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="avatar">${personne.initiale}</div>
+                        <div class="info">
+                            <h3>${personne.nom}</h3>
+                            <span class="job">${personne.metier}</span>
+                            <span class="quartier">📍 ${personne.quartier}</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="tel:${personne.tel}" class="btn btn-call">📞 Appeler</a>
+                        <a href="https://wa.me/225${personne.tel}" class="btn btn-wa">💬 WhatsApp</a>
+                    </div>
+                </div>
+            `;
+            grid.innerHTML += card;
+        });
+    }
+
+    function filterData(categorie) {
+        // Gestion des boutons actifs
+        document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (categorie === 'Tous') {
+            displayArtisans(artisans);
+        } else {
+            const filtre = artisans.filter(a => a.metier === categorie);
+            displayArtisans(filtre);
+        }
+    }
+
+    // Affichage initial
+    displayArtisans(artisans);
+
+</script>
+
+</body>
+</html>
